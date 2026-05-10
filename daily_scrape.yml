@@ -1,0 +1,68 @@
+# FILE LOCATION IN YOUR REPO: .github/workflows/daily_scrape.yml
+#
+# This runs your DSI job scraper automatically every day at 12 PM Bangladesh time.
+# It is 100% FREE on GitHub. No server. No cost. Just upload and forget.
+
+name: Daily DSI Global Remote Job Scrape
+
+on:
+  schedule:
+    - cron: "0 6 * * *"   # 6 AM UTC = 12 PM Bangladesh (GMT+6)
+  workflow_dispatch:        # Lets you also trigger manually from GitHub UI
+
+jobs:
+  scrape:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install Python dependencies
+        run: pip install requests pandas
+
+      - name: Run DSI Job Scraper
+        run: python dsi_job_scraper.py
+
+      - name: Upload CSV as downloadable artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: dsi-jobs-${{ github.run_id }}
+          path: "dsi_global_remote_jobs_*.csv"
+          retention-days: 7   # CSV stays downloadable for 7 days
+
+# ─────────────────────────────────────────────
+# SETUP GUIDE (one-time, 10 minutes total)
+# ─────────────────────────────────────────────
+#
+# 1. Go to https://github.com and create a FREE account
+#
+# 2. Create a new private repository (name it: dsi-job-scraper)
+#
+# 3. Upload these two files to the root of the repo:
+#      - dsi_job_scraper.py
+#      - .github/workflows/daily_scrape.yml  (this file, in that exact folder path)
+#
+# 4. Go to: your repo > Actions tab > you will see "Daily DSI Global Remote Job Scrape"
+#
+# 5. Click "Run workflow" to test it RIGHT NOW manually
+#
+# 6. After it finishes (takes ~2-3 minutes), click the run > Download artifact
+#    You get a ZIP with your CSV inside. Open in Excel/Google Sheets.
+#
+# 7. From next day onwards, it runs automatically at 12 PM Bangladesh time EVERY DAY.
+#
+# ─────────────────────────────────────────────
+# DOWNLOAD YOUR DAILY CSV
+# ─────────────────────────────────────────────
+#
+# Go to: GitHub Repo > Actions > Latest run > Artifacts section > Download
+# Open the CSV in Excel or Google Sheets.
+# Filter, sort, pick your targets. Done.
+#
+# ─────────────────────────────────────────────
